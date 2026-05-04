@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Brainzyx — Neural SAT® Mastery | Zero Meltdown</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Three.js for 3D Model -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #02010a;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* 3D Canvas Background */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Dynamic Gradient Overlay */
+    .dynamic-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 20%, rgba(88, 28, 135, 0.4), rgba(2, 1, 10, 0.95));
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .noise {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Premium Glass Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 0;
+      flex-wrap: wrap;
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff, #c084fc, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo i {
+      background: none;
+      color: #f97316;
+      font-size: 1.9rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 42px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #e2e2ff;
+      font-weight: 500;
+      transition: 0.25s;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-links a:hover {
+      color: #f97316;
+      text-shadow: 0 0 8px rgba(249, 115, 22, 0.6);
+    }
+
+    .btn-outline-premium {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid #c084fc;
+      border-radius: 60px;
+      padding: 8px 26px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-outline-premium:hover {
+      background: rgba(192, 132, 252, 0.15);
+      border-color: #f97316;
+    }
+
+    .btn-primary-cosmic {
+      background: linear-gradient(95deg, #7c3aed, #f97316);
+      border-radius: 60px;
+      padding: 10px 30px;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary-cosmic:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.8);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 70px 0 60px;
+    }
+
+    .hero-grid {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .hero-content {
+      flex: 1.1;
+    }
+
+    .hero-badge {
+      background: rgba(124, 58, 237, 0.2);
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 20px;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid #c084fc;
+      margin-bottom: 28px;
+    }
+
+    .hero-content h1 {
+      font-size: 4.2rem;
+      font-weight: 800;
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    .gradient-cosmic {
+      background: linear-gradient(125deg, #ffffff, #c084fc, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      color: #cbcbff;
+      max-width: 540px;
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 36px;
+      margin-top: 52px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: rgba(15, 10, 35, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 12px 28px;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+
+    .stat-card h3 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #f97316;
+    }
+
+    /* 3D Interactive Card */
+    .hero-visual {
+      flex: 0.9;
+      perspective: 1000px;
+    }
+
+    .floating-3d-card {
+      background: rgba(20, 12, 45, 0.55);
+      backdrop-filter: blur(16px);
+      border-radius: 56px;
+      padding: 28px;
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      transform: rotateY(4deg) rotateX(3deg);
+      transition: transform 0.2s ease;
+      text-align: center;
+      box-shadow: 0 25px 40px -20px rgba(0,0,0,0.6);
+    }
+
+    /* Features Section */
+    .section-header {
+      text-align: center;
+      margin: 90px 0 48px;
+    }
+
+    .section-header h2 {
+      font-size: 2.8rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .section-header p {
+      color: #a0a0d0;
+      max-width: 600px;
+      margin: 12px auto 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+      margin: 48px 0;
+    }
+
+    .feature-card {
+      background: rgba(12, 8, 30, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 36px;
+      padding: 36px 28px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .feature-card:hover {
+      border-color: #f97316;
+      transform: translateY(-8px);
+      background: rgba(30, 20, 55, 0.8);
+      box-shadow: 0 20px 35px -12px rgba(249, 115, 22, 0.25);
+    }
+
+    .feature-icon {
+      font-size: 2.7rem;
+      background: linear-gradient(145deg, #c084fc, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 24px;
+    }
+
+    /* Testimonials Slider */
+    .testimonial-scroll {
+      display: flex;
+      gap: 32px;
+      overflow-x: auto;
+      padding-bottom: 24px;
+      scroll-snap-type: x mandatory;
+    }
+
+    .testimonial-item {
+      min-width: 330px;
+      background: rgba(18, 12, 40, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 32px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      scroll-snap-align: start;
+    }
+
+    .stars {
+      color: #fbbf24;
+      margin-bottom: 18px;
+      font-size: 1rem;
+    }
+
+    /* Pricing Cards Premium */
+    .pricing-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+      margin: 50px 0;
+    }
+
+    .pricing-card {
+      background: rgba(10, 6, 28, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 48px;
+      padding: 36px 28px;
+      flex: 1;
+      min-width: 250px;
+      border: 1px solid #7c3aed;
+      transition: 0.25s;
+    }
+
+    .pricing-card.popular {
+      border: 2px solid #f97316;
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.25);
+    }
+
+    .price {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 16px 0;
+      color: #c084fc;
+    }
+
+    .btn-price {
+      background: #2d1b4e;
+      border-radius: 60px;
+      padding: 12px;
+      display: block;
+      text-align: center;
+      margin-top: 28px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-price:hover {
+      background: #f97316;
+      color: #0a0a0f;
+    }
+
+    /* Referral Block */
+    .referral-block {
+      background: linear-gradient(115deg, #130b2e, #0a0420);
+      border-radius: 60px;
+      padding: 52px;
+      text-align: center;
+      border: 1px solid #f97316;
+      margin: 60px 0;
+    }
+
+    .cta-cosmic {
+      background: linear-gradient(95deg, #7c3aed, #f97316);
+      padding: 14px 42px;
+      border-radius: 60px;
+      display: inline-flex;
+      gap: 12px;
+      font-weight: 800;
+      transition: 0.2s;
+    }
+
+    .cta-cosmic:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 28px #f97316;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(192, 132, 252, 0.2);
+      padding: 56px 0 32px;
+    }
+
+    @media (max-width: 850px) {
+      .container {
+        padding: 0 24px;
+      }
+      .hero-content h1 {
+        font-size: 2.6rem;
+      }
+      .navbar {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .nav-links {
+        gap: 24px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<div class="dynamic-overlay"></div>
+<div class="noise"></div>
+
+<div class="container">
+  <!-- Navbar with exact names: Features, Stories, Pricing, About, Login, Sign up -->
+  <nav class="navbar">
+    <a href="#" class="logo"><i class="fas fa-brain"></i> Brainzyx</a>
+    <div class="nav-links">
+      <a href="#">Features</a>
+      <a href="#">Stories</a>
+      <a href="#">Pricing</a>
+      <a href="#">About</a>
+      <a href="#" class="btn-outline-premium">Login</a>
+      <a href="#" class="btn-primary-cosmic">Sign up <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-atom"></i> AI-Powered SAT® Alchemy</div>
+        <h1>Master the <span class="gradient-cosmic">SAT®</span><br>without the Meltdown</h1>
+        <p>Zero wasted time. Maximum score improvement. Adaptive AI identifies your exact weaknesses. Stop studying everything — Start studying YOU.</p>
+        <div class="hero-buttons">
+          <a href="#" class="btn-primary-cosmic" style="padding: 14px 36px;">Get Started Free →</a>
+          <a href="#" class="btn-outline-premium">Watch 3D Demo <i class="fas fa-cube"></i></a>
+        </div>
+        <div class="stats-group">
+          <div class="stat-card"><h3>5K+</h3><span>Practice Questions</span></div>
+          <div class="stat-card"><h3>+180</h3><span>Avg Score Boost</span></div>
+          <div class="stat-card"><h3>4.9/5</h3><span>TrustScore</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="floating-3d-card" id="floatingCard3D">
+          <i class="fas fa-brain" style="font-size: 110px; color: #c084fc; filter: drop-shadow(0 0 25px #f97316);"></i>
+          <h3 style="margin-top: 24px;">Neural AI Core</h3>
+          <p style="font-size: 0.85rem; opacity: 0.8;">real-time adaptive engine</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <div class="section-header">
+    <h2>The Efficiency Toolkit</h2>
+    <p>Automated DSAT® prep so you focus on what actually matters</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Performance Insights</h3><p>Real-time analytics break down strengths & weaknesses by topic.</p></div>
+    <div class="feature-card"><div class="feature-icon"><i class="fas fa-robot"></i></div><h3>Ask Brainzyx</h3><p>On-demand AI guide ready to explain complex concepts in seconds.</p></div>
+    <div class="feature-card"><div class="feature-icon"><i class="fas fa-layer-group"></i></div><h3>Personalized Sets</h3><p>Practice narrows focus until every topic is mastered.</p></div>
+    <div class="feature-card"><div class="feature-icon"><i class="fas fa-laptop-code"></i></div><h3>Adaptive DSAT® Mocks</h3><p>Full-length adaptive mock exams that mirror the official exam.</p></div>
+  </div>
+
+  <!-- Stories / Testimonials Section -->
+  <div class="section-header">
+    <h2>What our students are saying</h2>
+    <p>Real transformations, real scores</p>
+  </div>
+  <div class="testimonial-scroll">
+    <div class="testimonial-item"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p>"The funnel approach focused my practice only on weak units—nothing wasted."</p><strong>— Parsh V.</strong> ★★★★★</div>
+    <div class="testimonial-item"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p>"I'm a self proclaimed procrastinator, so Lazy Learning was my savior."</p><strong>— Sophia L.</strong> ★★★★★</div>
+    <div class="testimonial-item"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p>"BrainZyx feels like a cheat code. Using the insights, I cleared my reading hurdles."</p><strong>— Jason K.</strong> ★★★★★</div>
+  </div>
+
+  <!-- Pricing Section -->
+  <div class="section-header">
+    <h2>Simple, Transparent Pricing</h2>
+    <p>Choose the plan that works for you</p>
+  </div>
+  <div class="pricing-row">
+    <div class="pricing-card"><h3>Free Trial</h3><div class="price">$0</div><p>Key features, limited questions, no credit card</p><a href="#" class="btn-price">Start Free</a></div>
+    <div class="pricing-card popular"><h3>Monthly</h3><div class="price">$15<span style="font-size:1rem;">/mo</span></div><p>Full access + AI chat support + unlimited mocks</p><a href="#" class="btn-price" style="background:#f97316;">Choose Monthly</a></div>
+    <div class="pricing-card"><h3>Quarterly</h3><div class="price">$35<span style="font-size:1rem;">/qtr</span></div><p>Most popular, premium analytics & savings</p><a href="#" class="btn-price">Save 22%</a></div>
+    <div class="pricing-card"><h3>Yearly</h3><div class="price">$100<span style="font-size:1rem;">/yr</span></div><p>Best value + early access to new features</p><a href="#" class="btn-price">Get Yearly</a></div>
+  </div>
+
+  <!-- About / Referral Block (About feeling) -->
+  <div class="referral-block">
+    <h2 style="font-size: 2.2rem;">Success is better with friends</h2>
+    <p>Invite a friend. When they subscribe, both of you get 1 free month of Brainzyx.</p>
+    <div style="background: #00000066; border-radius: 60px; padding: 12px 28px; display: inline-block; margin: 24px 0; font-family: monospace;"><i class="fas fa-gift"></i> CODE: BRAINZX-POWER</div>
+    <div><a href="#" class="cta-cosmic">Refer & Earn <i class="fas fa-arrow-right"></i></a></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px;">
+      <div><div class="logo" style="font-size: 1.6rem;"><i class="fas fa-brain"></i> Brainzyx</div><p style="margin-top: 12px; max-width: 240px; color: #b0b0da;">Master the SAT® smarter, faster, without burnout.</p></div>
+      <div><h4>Explore</h4><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Features</a><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Stories</a><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Pricing</a></div>
+      <div><h4>Company</h4><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">About</a><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Contact</a></div>
+      <div><h4>Legal</h4><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Privacy</a><a href="#" style="display: block; color: #b0b0da; text-decoration: none;">Terms</a></div>
+    </div>
+    <div style="text-align: center; margin-top: 56px; font-size: 0.75rem; color: #6a6a9a;">© 2025 Brainzyx — Zero Meltdown. Maximum Score.</div>
+  </footer>
+</div>
+
+<script type="module">
+  import * as THREE from 'three';
+  
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x02010a);
+  
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(2, 1.8, 7);
+  camera.lookAt(0, 0, 0);
+  
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  container.appendChild(renderer.domElement);
+  
+  // Starfield
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 2000;
+  const starPos = [];
+  for (let i = 0; i < starCount; i++) {
+    starPos.push((Math.random() - 0.5) * 400);
+    starPos.push((Math.random() - 0.5) * 200);
+    starPos.push((Math.random() - 0.5) * 100 - 50);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(starPos), 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.6 });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+  
+  // Main Neural Object (Icosahedron with glow)
+  const coreGeo = new THREE.IcosahedronGeometry(1.1, 0);
+  const coreMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x4a1d96, roughness: 0.2, metalness: 0.9 });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  scene.add(coreMesh);
+  
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.45 });
+  const wireMesh = new THREE.Mesh(coreGeo, wireMat);
+  wireMesh.scale.set(1.08, 1.08, 1.08);
+  scene.add(wireMesh);
+  
+  // Orbiting particles
+  const orbCount = 1200;
+  const orbPos = [];
+  for (let i = 0; i < orbCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = 1.9;
+    orbPos.push(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+  }
+  const orbGeo = new THREE.BufferGeometry();
+  orbGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(orbPos), 3));
+  const orbPoints = new THREE.Points(orbGeo, new THREE.PointsMaterial({ color: 0xf97316, size: 0.05 }));
+  scene.add(orbPoints);
+  
+  // TorKnot for style
+  const knotGeo = new THREE.TorusKnotGeometry(1.3, 0.12, 180, 24, 3, 4);
+  const knotMatGlow = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x3b0764 });
+  const knot = new THREE.Mesh(knotGeo, knotMatGlow);
+  scene.add(knot);
+  
+  // Lights
+  const ambient = new THREE.AmbientLight(0x1a1030);
+  scene.add(ambient);
+  const light1 = new THREE.PointLight(0xf97316, 1.2);
+  light1.position.set(2, 2, 3);
+  scene.add(light1);
+  const light2 = new THREE.PointLight(0x7c3aed, 1);
+  light2.position.set(-2, 1.5, 4);
+  scene.add(light2);
+  
+  let time = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    time += 0.008;
+    coreMesh.rotation.y = time * 0.4;
+    coreMesh.rotation.x = Math.sin(time * 0.3) * 0.2;
+    wireMesh.rotation.y = time * 0.4;
+    wireMesh.rotation.x = Math.sin(time * 0.3) * 0.2;
+    knot.rotation.x = time * 0.2;
+    knot.rotation.y = time * 0.35;
+    orbPoints.rotation.y = time * 0.15;
+    stars.rotation.y += 0.0003;
+    renderer.render(scene, camera);
+  }
+  animate();
+  
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  
+  // Mouse tilt for 3D card
+  const card = document.getElementById('floatingCard3D');
+  if(card) {
+    document.addEventListener('mousemove', (e) => {
+      if(window.innerWidth > 900) {
+        let xAxis = (window.innerWidth / 2 - e.pageX) / 38;
+        let yAxis = (window.innerHeight / 2 - e.pageY) / 38;
+        card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis * -0.5}deg)`;
+      }
+    });
+  }
+  
+  // Interactive buttons
+  document.querySelectorAll('.btn-primary-cosmic, .btn-price, .cta-cosmic').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('🚀 You’ve entered the Neural Dimension. Brainzyx — Adaptive SAT® mastery awaits. Let’s boost your score! ✨');
+    });
+  });
+</script>
+</body>
+</html>
